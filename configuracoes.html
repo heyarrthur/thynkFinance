@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Configurações — thynkFinance</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://rsms.me/inter/inter.css" rel="stylesheet">
+
+<style>
+:root{
+  --bg: #f1f6f4;
+  --glass: rgba(255,255,255,0.6);
+  --accent1: #00c176;
+  --accent2: #0aa46b;
+  --text: #23352f;
+  --muted: #6c817a;
+  --card-radius: 14px;
+  --shadow: 0 12px 30px rgba(0,0,0,.12);
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  padding-bottom:110px;
+}
+
+/* Header */
+.header{
+  position:sticky; top:0; z-index:80;
+  background:var(--glass); backdrop-filter:blur(12px);
+  padding:14px 16px; display:flex; align-items:center; justify-content:space-between;
+  border-bottom:1px solid rgba(255,255,255,.36);
+}
+.header h4{ margin:0; font-weight:800; color:var(--text); }
+
+/* Container */
+.container{ padding:16px; }
+
+/* Card */
+.card-like{
+  background:white; border-radius:var(--card-radius); padding:14px; box-shadow:var(--shadow); margin-bottom:12px;
+}
+
+/* profile area */
+.profile-row{ display:flex; gap:12px; align-items:center; }
+.avatar{
+  width:84px;height:84px;border-radius:18px;background:linear-gradient(180deg, #e9f6ef, #ffffff); display:flex;align-items:center;justify-content:center; overflow:hidden; box-shadow:0 10px 24px rgba(0,0,0,.08);
+}
+.avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+/* form controls */
+.label{ font-weight:700; color:var(--text); margin-bottom:6px; }
+.small-muted{ color:var(--muted); font-size:.9rem; }
+
+/* tips carousel */
+.tips-wrap{ overflow:hidden; border-radius:12px; background:linear-gradient(180deg,#f8fffb,#ffffff); padding:8px; box-shadow:var(--shadow); }
+.tips-track{ display:flex; gap:10px; transition:transform .45s cubic-bezier(.2,.9,.2,1); }
+.tip-card{ min-width:260px; max-width:90%; background:white; border-radius:12px; padding:12px; box-shadow:0 8px 20px rgba(0,0,0,.06); display:flex; gap:10px; align-items:center; }
+.tip-icon{ width:44px;height:44px;border-radius:10px;background:linear-gradient(90deg,var(--accent1),var(--accent2)); color:white; display:flex;align-items:center;justify-content:center; font-size:1.2rem; }
+
+/* tabs */
+.tabs{ display:flex; gap:8px; margin-bottom:12px; }
+.tab-btn{ flex:1; background:white; border-radius:12px; padding:10px; border:0; box-shadow:var(--shadow); font-weight:700; color:#375a4d; }
+.tab-btn.active{ background:linear-gradient(135deg,var(--accent1),var(--accent2)); color:white; transform:translateY(-2px); }
+
+/* qr area */
+.qr-wrap{ display:flex; flex-direction:column; align-items:center; gap:12px; padding:18px; border-radius:12px; background:white; box-shadow:var(--shadow); }
+
+/* danger */
+.danger{ border:1px solid rgba(255,80,80,.12); }
+
+/* ---------- bottom nav (iOS style) ---------- */
+.bottom-nav{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:92%;
+  background:rgba(255,255,255,0.60);backdrop-filter:blur(12px);padding:10px;border-radius:24px;
+  box-shadow:0 10px 36px rgba(0,0,0,.12);display:flex;justify-content:space-around;z-index:60;
+}
+.bottom-nav button{ background:none;border:0;font-size:1.9rem;color:#6c817a;padding:8px 10px;border-radius:16px; }
+.bottom-nav button.active{ color:var(--accent1); background:rgba(0,193,118,0.12); box-shadow:0 6px 18px rgba(0,193,118,0.12); transform:translateY(-2px); }
+
+/* small helpers */
+.row-gap{ display:flex; gap:10px; flex-direction:column; }
+.flex-row{ display:flex; gap:10px; align-items:center; }
+.btn-pill{ border-radius:999px; padding:8px 12px; }
+
+/* responsive */
+@media(min-width:780px){
+  .tips-track{ gap:18px; }
+  .tip-card{ min-width:300px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h4>Configurações</h4>
+  <div style="display:flex;gap:8px;align-items:center">
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button id="tabAccount" class="tab-btn active">Conta</button>
+    <button id="tabDicas" class="tab-btn">Dicas</button>
+    <button id="tabContrib" class="tab-btn">Deseja Contribuir?</button>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div id="viewAccount">
+
+    <!-- Profile card -->
+    <div class="card-like">
+      <div class="profile-row">
+        <div class="avatar" id="avatarBox" title="Foto de perfil">
+          <!-- image injected here -->
+          <span id="avatarInitial" style="font-weight:800;color:var(--accent2);font-size:1.6rem">TF</span>
+        </div>
+
+        <div style="flex:1;">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div class="label">Usuário atual</div>
+              <div id="currentUserDisplay" style="font-weight:800;color:var(--text);"></div>
+            </div>
+            <div style="text-align:right">
+              <button id="btnEditProfile" class="btn btn-outline-secondary btn-sm">Editar perfil</button>
+            </div>
+          </div>
+
+          <div class="small-muted mt-2">Aqui você pode atualizar seu nome de usuário, senha e foto de perfil.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Edit profile form (collapsible style) -->
+    <div id="profileForm" class="card-like" style="display:none;">
+      <div class="row-gap">
+        <div>
+          <div class="label">Novo nome de usuário</div>
+          <input id="inputUsername" class="form-control" placeholder="Novo usuário (sem espaços)" />
+        </div>
+
+        <div>
+          <div class="label">Senha atual (para confirmar)</div>
+          <input id="inputPasswordCurrent" type="password" class="form-control" placeholder="Senha atual" />
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <div style="flex:1;">
+            <div class="label">Nova senha</div>
+            <input id="inputPasswordNew" type="password" class="form-control" placeholder="Nova senha (min 4 caracteres)" />
+          </div>
+          <div style="flex:1;">
+            <div class="label">Repetir nova senha</div>
+            <input id="inputPasswordConfirm" type="password" class="form-control" placeholder="Repetir nova senha" />
+          </div>
+        </div>
+
+        <div>
+          <div class="label">Foto de perfil</div>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <input id="inputAvatarFile" type="file" accept="image/*" class="form-control" style="flex:1;" />
+            <button id="btnRemoveAvatar" class="btn btn-outline-danger btn-sm">Remover</button>
+          </div>
+          <div class="small-muted mt-2">A imagem será salva somente localmente no seu navegador.</div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button id="btnSaveProfile" class="btn btn-success">Salvar alterações</button>
+          <button id="btnCancelEdit" class="btn btn-outline-secondary">Cancelar</button>
+        </div>
+
+        <div id="profileMsg" style="margin-top:6px;"></div>
+      </div>
+    </div>
+
+    <!-- Danger: delete account -->
+    <div class="card-like danger">
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div>
+          <div class="label">Excluir conta</div>
+          <div class="small-muted">Ao excluir sua conta todos os dados locais serão removidos (lançamentos, categorias e perfil). Esta ação é irreversível.</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center;">
+          <input id="confirmDeleteInput" class="form-control" placeholder="Digite seu usuário para confirmar" />
+          <button id="btnDeleteAccount" class="btn btn-danger">Excluir</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- DICAS -->
+  <div id="viewDicas" style="display:none;">
+    <div class="card-like tips-wrap">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div class="label">Dicas rápidas</div>
+        <div style="font-size:.9rem;color:var(--muted)">Arraste ou aguarde</div>
+      </div>
+
+      <div id="tipsTrack" class="tips-track">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-graph-up"></i></div>
+          <div>
+            <div style="font-weight:800">Aumente aos poucos</div>
+            <div class="small-muted">Pequenos depósitos constantes valem mais que grandes valores esporádicos.</div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-calendar-check"></i></div>
+          <div>
+            <div style="font-weight:800">Automatize</div>
+            <div class="small-muted">Defina transferências programadas para evitar desperdício e manter disciplina.</div>
+          </div>
+        </div>
+
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-lightbulb"></i></div>
+          <div>
+            <div style="font-weight:800">Reveja despesas</div>
+            <div class="small-muted">Revise assinaturas e gastos fixos trimestralmente — corte o que não precisa.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-like">
+      <div class="label">Mais dicas</div>
+      <ul class="small-muted">
+        <li>Use metas curtas (30–90 dias) para gerar motivação.</li>
+        <li>Separe um "colchão" para imprevistos antes de investir em riscos.</li>
+        <li>Revise suas metas após grandes mudanças de receita/despesa.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- CONTRIBUIR -->
+  <div id="viewContrib" style="display:none;">
+    <div class="card-like qr-wrap">
+      <div style="font-weight:800">Deseja contribuir?</div>
+      <div style="max-width:220px; width:100%;">
+        <!-- expects qrcode.png in same folder -->
+        <img src="qrcode.png" alt="QR Code PIX" style="width:100%; border-radius:12px; display:block;" id="qrImage" onerror="this.style.opacity=.5; this.nextElementSibling.style.display='block'">
+      </div>
+
+      <div style="text-align:center;">
+        <div class="small-muted">Chave PIX</div>
+        <div style="font-weight:800; margin-top:6px;" id="pixKey">7d8f8fb8-940c-4022-ad9b-cf1075eb66f3</div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button id="btnCopyPix" class="btn btn-success btn-pill">Copiar Pix</button>
+          <a id="btnOpenPix" class="btn btn-outline-secondary btn-pill" href="#" target="_blank">Abrir QR</a>
+        </div>
+        <div id="copyMsg" class="small-muted" style="margin-top:6px; display:none;"></div>
+      </div>
+
+      <div class="small-muted" style="font-size:.85rem; margin-top:8px;">Agradecemos muito sua colaboração — ela ajuda a manter o projeto e criar novas funcionalidades.</div>
+    </div>
+
+    <div class="card-like">
+      <div class="label">Formas de contribuir</div>
+      <ul class="small-muted">
+        <li>PIX (acima)</li>
+        <li>Compartilhe com amigos</li>
+        <li>Sugestões e feedbacks via GitHub/Email</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- bottom nav -->
+<div class="bottom-nav">
+  <button onclick="location.href='financeiro.html'"><i class="bi bi-cash-stack"></i></button>
+  <button onclick="location.href='entregas.html'"><i class="bi bi-journal-text"></i></button>
+  <button onclick="location.href='metas.html'"><i class="bi bi-bullseye"></i></button>
+  <button class="active"><i class="bi bi-gear"></i></button>
+</div>
+
+<script>
+/* ================= Utilities & Storage ================= */
+const CURRENT_KEY = 'thynk_currentUser';
+function currentUser(){ return sessionStorage.getItem(CURRENT_KEY) || localStorage.getItem(CURRENT_KEY); }
+function setCurrentUser(u){ if(!u) return; localStorage.setItem(CURRENT_KEY, u); sessionStorage.setItem(CURRENT_KEY, u); }
+
+/* Users store (simple map username -> password) */
+const USERS_KEY = 'thynk_users';
+function loadUsers(){ try{ return JSON.parse(localStorage.getItem(USERS_KEY) || '{}'); }catch(e){ return {}; } }
+function saveUsers(obj){ localStorage.setItem(USERS_KEY, JSON.stringify(obj)); }
+
+/* Helper keys */
+function keyEntregas(u){ return 'entregas_' + u; }
+function keyCats(u){ return 'cats_' + u; }
+function keyProfile(u){ return 'profile_' + u; }
+
+/* Profile store: profile_<user> with { avatarDataUrl, bio? } */
+
+/* ================= DOM refs ================= */
+const tabAccount = document.getElementById('tabAccount');
+const tabDicas = document.getElementById('tabDicas');
+const tabContrib = document.getElementById('tabContrib');
+
+const viewAccount = document.getElementById('viewAccount');
+const viewDicas = document.getElementById('viewDicas');
+const viewContrib = document.getElementById('viewContrib');
+
+const currentUserDisplay = document.getElementById('currentUserDisplay');
+const avatarBox = document.getElementById('avatarBox');
+const avatarInitial = document.getElementById('avatarInitial');
+const btnEditProfile = document.getElementById('btnEditProfile');
+const profileForm = document.getElementById('profileForm');
+
+const inputUsername = document.getElementById('inputUsername');
+const inputPasswordCurrent = document.getElementById('inputPasswordCurrent');
+const inputPasswordNew = document.getElementById('inputPasswordNew');
+const inputPasswordConfirm = document.getElementById('inputPasswordConfirm');
+const inputAvatarFile = document.getElementById('inputAvatarFile');
+const btnRemoveAvatar = document.getElementById('btnRemoveAvatar');
+const btnSaveProfile = document.getElementById('btnSaveProfile');
+const btnCancelEdit = document.getElementById('btnCancelEdit');
+const profileMsg = document.getElementById('profileMsg');
+
+const confirmDeleteInput = document.getElementById('confirmDeleteInput');
+const btnDeleteAccount = document.getElementById('btnDeleteAccount');
+
+const btnLogout = document.getElementById('btnLogout');
+
+const tipsTrack = document.getElementById('tipsTrack');
+
+const pixKeyEl = document.getElementById('pixKey');
+const btnCopyPix = document.getElementById('btnCopyPix');
+const copyMsg = document.getElementById('copyMsg');
+const qrImage = document.getElementById('qrImage');
+const btnOpenPix = document.getElementById('btnOpenPix');
+
+/* small: default PIX key - you can change this string */
+const PIX_KEY = '7d8f8fb8-940c-4022-ad9b-cf1075eb66f3';
+pixKeyEl.textContent = PIX_KEY;
+
+/* ================= Initialization ================= */
+let me = currentUser() || null;
+function showCurrentUser(){
+  me = currentUser();
+  document.getElementById('currentUserDisplay').textContent = me || '(não autenticado)';
+  // load profile preview
+  loadProfilePreview(me);
+}
+showCurrentUser();
+
+/* ================== Profile handling ================== */
+function loadProfilePreview(user){
+  // show initials if no image
+  avatarBox.innerHTML = '';
+  avatarInitial.style.display = 'none';
+  if(!user){
+    avatarBox.innerHTML = '<div style="font-weight:800;color:var(--accent2)">TF</div>'; return;
+  }
+  const p = localStorage.getItem(keyProfile(user));
+  if(p){
+    try{
+      const obj = JSON.parse(p);
+      if(obj.avatarDataUrl){
+        const img = document.createElement('img');
+        img.src = obj.avatarDataUrl;
+        avatarBox.appendChild(img);
+        return;
+      }
+    }catch(e){}
+  }
+  // fallback: show initials from username
+  const initials = user.split(/[^\w]+/).map(s => s[0]).slice(0,2).join('').toUpperCase() || 'TF';
+  avatarBox.innerHTML = `<div style="font-weight:800;color:var(--accent2);font-size:1.4rem">${initials}</div>`;
+}
+
+/* handle edit profile toggle */
+btnEditProfile.addEventListener('click', ()=> {
+  profileForm.style.display = profileForm.style.display === 'none' ? 'block' : 'none';
+  inputUsername.value = me || '';
+  inputPasswordCurrent.value = '';
+  inputPasswordNew.value = '';
+  inputPasswordConfirm.value = '';
+  profileMsg.innerHTML = '';
+});
+
+/* avatar input change -> preview */
+let uploadedAvatarDataUrl = null;
+inputAvatarFile.addEventListener('change', async (e) => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  if(!f.type.startsWith('image/')){ profileMsg.innerHTML = '<div class="text-danger">Selecione uma imagem válida.</div>'; return; }
+  // read as dataURL (resize optional)
+  const dataUrl = await readFileAsDataURL(f);
+  uploadedAvatarDataUrl = dataUrl;
+  avatarBox.innerHTML = '';
+  const img = document.createElement('img'); img.src = dataUrl;
+  avatarBox.appendChild(img);
+});
+
+/* remove avatar */
+btnRemoveAvatar.addEventListener('click', ()=>{
+  uploadedAvatarDataUrl = null;
+  if(!me) return;
+  // remove stored profile image
+  const p = localStorage.getItem(keyProfile(me));
+  if(p){
+    try{
+      const obj = JSON.parse(p);
+      delete obj.avatarDataUrl;
+      localStorage.setItem(keyProfile(me), JSON.stringify(obj));
+    }catch(e){}
+  }
+  loadProfilePreview(me);
+});
+
+/* readFile helper */
+function readFileAsDataURL(file){
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = () => reject(fr.error);
+    fr.readAsDataURL(file);
+  });
+}
+
+/* save profile (username change & password change & avatar) */
+btnSaveProfile.addEventListener('click', ()=>{
+  const newUserRaw = (inputUsername.value||'').trim();
+  const passCurrent = inputPasswordCurrent.value||'';
+  const passNew = inputPasswordNew.value||'';
+  const passConfirm = inputPasswordConfirm.value||'';
+
+  if(!me){ profileMsg.innerHTML = '<div class="text-danger">Usuário não está logado.</div>'; return; }
+
+  const users = loadUsers();
+
+  // verify current password if exists
+  const storedPass = users[me] || '';
+  if(storedPass && storedPass !== passCurrent){
+    profileMsg.innerHTML = '<div class="text-danger">Senha atual incorreta.</div>'; return;
+  }
+
+  // handle password change
+  if(passNew){
+    if(passNew.length < 4){ profileMsg.innerHTML = '<div class="text-danger">A nova senha deve ter pelo menos 4 caracteres.</div>'; return; }
+    if(passNew !== passConfirm){ profileMsg.innerHTML = '<div class="text-danger">As senhas não coincidem.</div>'; return; }
+  }
+
+  // handle username change & migration
+  let targetUser = me;
+  if(newUserRaw && newUserRaw !== me){
+    if(/\s/.test(newUserRaw)){ profileMsg.innerHTML = '<div class="text-danger">O nome de usuário não pode conter espaços.</div>'; return; }
+    if(users[newUserRaw]){ profileMsg.innerHTML = '<div class="text-danger">Nome de usuário já existe.</div>'; return; }
+    // migrate keys:
+    migrateUserData(me, newUserRaw);
+    // update users map: move password
+    users[newUserRaw] = users[me] || '';
+    delete users[me];
+    saveUsers(users);
+    // update current user
+    setCurrentUser(newUserRaw);
+    targetUser = newUserRaw;
+  }
+
+  // set new password if provided
+  if(passNew){
+    const u = loadUsers();
+    u[targetUser] = passNew;
+    saveUsers(u);
+  }
+
+  // save avatar if uploaded
+  if(uploadedAvatarDataUrl){
+    const profileObj = JSON.parse(localStorage.getItem(keyProfile(targetUser)) || '{}');
+    profileObj.avatarDataUrl = uploadedAvatarDataUrl;
+    localStorage.setItem(keyProfile(targetUser), JSON.stringify(profileObj));
+  }
+
+  // update UI and show success
+  profileMsg.innerHTML = '<div class="text-success">Alterações salvas com sucesso.</div>';
+  setTimeout(()=>{ profileMsg.innerHTML = ''; profileForm.style.display = 'none'; }, 1200);
+  me = currentUser();
+  currentUserDisplay.textContent = me;
+  loadProfilePreview(me);
+});
+
+/* migration helper: move entregas_, cats_, profile_ */
+function migrateUserData(oldUser, newUser){
+  if(!oldUser) return;
+  // move entregas
+  const oldEnt = localStorage.getItem(keyEntregas(oldUser));
+  if(oldEnt !== null){ localStorage.setItem(keyEntregas(newUser), oldEnt); localStorage.removeItem(keyEntregas(oldUser)); }
+  // move cats
+  const oldCats = localStorage.getItem(keyCats(oldUser));
+  if(oldCats !== null){ localStorage.setItem(keyCats(newUser), oldCats); localStorage.removeItem(keyCats(oldUser)); }
+  // move profile
+  const oldProfile = localStorage.getItem(keyProfile(oldUser));
+  if(oldProfile !== null){ localStorage.setItem(keyProfile(newUser), oldProfile); localStorage.removeItem(keyProfile(oldUser)); }
+}
+
+/* ================= Delete account ================== */
+btnDeleteAccount.addEventListener('click', ()=>{
+  const confirmTxt = (confirmDeleteInput.value||'').trim();
+  if(!me){ alert('Nenhum usuário logado.'); return; }
+  if(confirmTxt !== me){ alert('Digite corretamente seu usuário para confirmar.'); return; }
+  if(!confirm('Tem certeza que deseja excluir sua conta e todos os dados locais? Esta ação é irreversível.')) return;
+  // remove keys
+  localStorage.removeItem(keyEntregas(me));
+  localStorage.removeItem(keyCats(me));
+  localStorage.removeItem(keyProfile(me));
+  // remove user from users map
+  const users = loadUsers();
+  delete users[me];
+  saveUsers(users);
+  // clear current user
+  localStorage.removeItem(CURRENT_KEY);
+  sessionStorage.removeItem(CURRENT_KEY);
+  alert('Conta excluída. Você será redirecionado para a página inicial.');
+  location.href = 'index.html';
+});
+
+/* ================= Logout ================= */
+btnLogout.addEventListener('click', ()=>{
+  localStorage.removeItem(CURRENT_KEY);
+  sessionStorage.removeItem(CURRENT_KEY);
+  location.href = 'index.html';
+});
+
+/* ================= Tips carousel (auto + drag) ================= */
+let tipIndex = 0;
+const tips = Array.from(tipsTrack.children);
+function showTip(i){
+  tipIndex = (i + tips.length) % tips.length;
+  const w = tips[0].getBoundingClientRect().width + 10; // include gap
+  tipsTrack.style.transform = `translateX(-${w * tipIndex}px)`;
+}
+let tipTimer = setInterval(()=> showTip(tipIndex + 1), 4200);
+
+// simple drag support
+let startX = null, currentTranslate = 0;
+tipsTrack.addEventListener('touchstart', (ev)=> {
+  clearInterval(tipTimer);
+  startX = ev.touches[0].clientX;
+  currentTranslate = parseFloat(tipsTrack.style.transform.replace(/[^0-9\-.,]/g,'') || 0);
+});
+tipsTrack.addEventListener('touchmove', (ev)=> {
+  if(startX === null) return;
+  const dx = ev.touches[0].clientX - startX;
+  tipsTrack.style.transform = `translateX(${currentTranslate + dx}px)`;
+});
+tipsTrack.addEventListener('touchend', (ev)=> {
+  if(startX === null) return;
+  const dx = ev.changedTouches[0].clientX - startX;
+  const w = tips[0].getBoundingClientRect().width + 10;
+  if(dx < -40) showTip(tipIndex + 1);
+  else if(dx > 40) showTip(tipIndex - 1);
+  else showTip(tipIndex);
+  tipTimer = setInterval(()=> showTip(tipIndex + 1), 4200);
+  startX = null;
+});
+
+/* ================= Contribuir: copy PIX ================= */
+btnCopyPix.addEventListener('click', async ()=>{
+  try{
+    await navigator.clipboard.writeText(PIX_KEY);
+    copyMsg.style.display = 'block';
+    copyMsg.textContent = 'Chave copiada para a área de transferência!';
+    setTimeout(()=> copyMsg.style.display = 'none', 2200);
+  }catch(e){
+    copyMsg.style.display = 'block';
+    copyMsg.textContent = 'Não foi possível copiar automaticamente. Selecione e copie manualmente.';
+    setTimeout(()=> copyMsg.style.display = 'none', 3000);
+  }
+});
+// open pix image in new tab (link to the same qrcode image)
+btnOpenPix.addEventListener('click', (e) => {
+  e.preventDefault();
+  const src = qrImage.getAttribute('src') || 'qrcode.png';
+  window.open(src, '_blank');
+});
+
+/* ================= Tabs navigation ================= */
+tabAccount.addEventListener('click', ()=> { tabAccount.classList.add('active'); tabDicas.classList.remove('active'); tabContrib.classList.remove('active'); viewAccount.style.display='block'; viewDicas.style.display='none'; viewContrib.style.display='none'; });
+tabDicas.addEventListener('click', ()=> { tabDicas.classList.add('active'); tabAccount.classList.remove('active'); tabContrib.classList.remove('active'); viewAccount.style.display='none'; viewDicas.style.display='block'; viewContrib.style.display='none'; });
+tabContrib.addEventListener('click', ()=> { tabContrib.classList.add('active'); tabAccount.classList.remove('active'); tabDicas.classList.remove('active'); viewAccount.style.display='none'; viewDicas.style.display='none'; viewContrib.style.display='block'; });
+
+/* ================= On load: show user info & profile ================= */
+(function init(){
+  me = currentUser();
+  showCurrentUser();
+  // fill username field with current
+  inputUsername.value = me || '';
+  // set default pix copy text
+  pixKeyEl.textContent = PIX_KEY;
+  // check if qrcode.png exists by trying to load it (handled via onerror)
+})();
+</script>
+
+</body>
+</html>

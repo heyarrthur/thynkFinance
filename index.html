@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>thynkFinance — Entrar</title>
+
+  <!-- Bootstrap + Icons + Inter -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link href="https://rsms.me/inter/inter.css" rel="stylesheet">
+
+  <style>
+    :root{
+      --accent-1:#00c176;
+      --accent-2:#0aa46b;
+      --muted:#6d7f73;
+      --shadow:0 14px 28px rgba(6,140,90,0.13);
+      --radius:18px;
+    }
+
+    body{
+      margin:0;
+      background:linear-gradient(180deg,#ffffff 0%,#ecfff5 100%);
+      font-family:"Inter",system-ui;
+      padding:18px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+    }
+
+    /* MOBILE FIRST LAYOUT */
+    .container-mobile{
+      width:100%;
+      max-width:430px;
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+    }
+
+    /* Branding mobile */
+    .brand-box{
+      text-align:center;
+      margin-bottom:8px;
+      animation:fadeUp .6s ease both;
+    }
+    .brand-logo{
+      width:86px;
+      height:86px;
+      background:linear-gradient(135deg,var(--accent-1),var(--accent-2));
+      border-radius:20px;
+      margin:0 auto 10px auto;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:white;
+      font-weight:800;
+      font-size:2rem;
+      box-shadow:var(--shadow);
+    }
+    .brand-box h1{
+      font-size:1.8rem;
+      margin:0;
+      font-weight:800;
+      color:#083a2b;
+    }
+    .brand-box p{
+      margin:0;
+      font-size:.95rem;
+      color:var(--muted);
+    }
+
+    /* Card mobile */
+    .auth-card{
+      background:white;
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow:var(--shadow);
+      animation:fadeUp .7s ease both;
+    }
+
+    /* Tabs */
+    .nav-tabs{
+      border:0;
+      display:flex;
+      justify-content:center;
+      gap:10px;
+    }
+    .nav-tabs .nav-link{
+      border-radius:14px;
+      border:0;
+      padding:8px 14px;
+      font-weight:700;
+      color:var(--muted);
+    }
+    .nav-tabs .nav-link.active{
+      background:linear-gradient(90deg,var(--accent-1),var(--accent-2));
+      color:white;
+      box-shadow:0 10px 24px rgba(6,140,90,0.2);
+    }
+
+    /* Inputs */
+    .form-control{
+      border-radius:14px;
+      padding:12px 14px;
+      border:1px solid rgba(0,0,0,0.08);
+    }
+
+    /* Buttons */
+    .btn-accent{
+      background:linear-gradient(90deg,var(--accent-1),var(--accent-2));
+      border:0;
+      padding:12px;
+      border-radius:14px;
+      color:white;
+      font-weight:800;
+      width:100%;
+      box-shadow:0 10px 30px rgba(8,120,80,0.2);
+      transition:.15s;
+    }
+    .btn-accent:active{
+      transform:scale(.97);
+    }
+
+    .btn-light{
+      border-radius:14px;
+    }
+
+    .switch-link{
+      text-align:center;
+      margin-top:12px;
+      font-size:.9rem;
+    }
+    .switch-link a{
+      font-weight:700;
+      color:var(--accent-2);
+    }
+
+    /* Animations */
+    @keyframes fadeUp{
+      from{
+        opacity:0;
+        transform:translateY(12px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container-mobile">
+
+    <!-- BRAND -->
+    <div class="brand-box">
+      <div class="brand-logo">T</div>
+      <h1>thynkFinance</h1>
+      <p>Controle simples e moderno</p>
+    </div>
+
+    <!-- AUTH CARD -->
+    <div class="auth-card">
+
+      <ul class="nav nav-tabs mb-3" id="tabs">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#loginTab">Entrar</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#registerTab">Registrar</button></li>
+      </ul>
+
+      <div class="tab-content">
+
+        <!-- LOGIN -->
+        <div class="tab-pane fade show active" id="loginTab">
+          <form id="loginForm" class="row g-3">
+
+            <div>
+              <label class="form-label">Usuário</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-person"></i></span>
+                <input id="loginUser" class="form-control" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Senha</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-key-fill"></i></span>
+                <input id="loginPass" class="form-control" type="password" required>
+                <button type="button" class="btn btn-light" id="toggleLoginPw"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <div>
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label> Lembrar-me</label>
+              </div>
+              <small class="text-muted">Senha não recuperável</small>
+            </div>
+
+            <button class="btn-accent mt-2" type="submit">Entrar</button>
+
+            <div class="switch-link">
+              Não tem conta? <a href="#" id="toReg">Criar</a>
+            </div>
+
+          </form>
+        </div>
+
+        <!-- REGISTER -->
+        <div class="tab-pane fade" id="registerTab">
+          <form id="registerForm" class="row g-3">
+
+            <div>
+              <label class="form-label">Usuário</label>
+              <div class="input-group">
+                <span class="input-group-text bg-white"><i class="bi bi-person-badge"></i></span>
+                <input id="regUser" class="form-control" required>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Senha</label>
+              <div class="input-group">
+                <input id="regPass" class="form-control" type="password" required>
+                <button type="button" class="btn btn-light" id="toggleRegPw"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+
+            <div>
+              <label class="form-label">Repetir senha</label>
+              <div class="input-group">
+                <input id="regPass2" class="form-control" type="password" required>
+                <button type="button" class="btn btn-light" id="toggleRegPw2"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+
+            <button class="btn-accent mt-2" type="submit">Registrar</button>
+
+            <div class="switch-link">
+              Já possui conta? <a href="entregas.html" id="toLogin">Entrar</a>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    // Storage keys
+    const USERS_KEY = "thynk_users";
+    const CURRENT_KEY = "thynk_currentUser";
+
+    async function hashPassword(password){
+      const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(password));
+      return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2,"0")).join("");
+    }
+    function loadUsers(){ return JSON.parse(localStorage.getItem(USERS_KEY) || "{}"); }
+    function saveUsers(u){ localStorage.setItem(USERS_KEY, JSON.stringify(u)); }
+    function setCurrentUser(u, persist){
+      if(persist) localStorage.setItem(CURRENT_KEY,u);
+      else sessionStorage.setItem(CURRENT_KEY,u);
+    }
+
+    // Toggle password
+    function togglePassword(input, btn){
+      input.type = input.type === "password" ? "text" : "password";
+      btn.querySelector("i").classList.toggle("bi-eye");
+      btn.querySelector("i").classList.toggle("bi-eye-slash");
+    }
+
+    document.getElementById("toggleLoginPw").onclick = ()=>togglePassword(loginPass, toggleLoginPw);
+    document.getElementById("toggleRegPw").onclick = ()=>togglePassword(regPass, toggleRegPw);
+    document.getElementById("toggleRegPw2").onclick = ()=>togglePassword(regPass2, toggleRegPw2);
+
+    // Switch tabs by links
+    const tabLogin = new bootstrap.Tab(document.querySelector('[data-bs-target="#loginTab"]'));
+    const tabReg = new bootstrap.Tab(document.querySelector('[data-bs-target="#registerTab"]'));
+
+    toReg.onclick = e=>{ e.preventDefault(); tabReg.show(); }
+    toLogin.onclick = e=>{ e.preventDefault(); tabLogin.show(); }
+
+    // LOGIN
+    loginForm.addEventListener("submit", async e=>{
+      e.preventDefault();
+      const user = loginUser.value.trim();
+      const pass = loginPass.value;
+      const users = loadUsers();
+      if(!users[user]) return alert("Usuário não encontrado");
+      if(await hashPassword(pass) !== users[user]) return alert("Senha incorreta");
+
+      setCurrentUser(user, rememberMe.checked);
+      window.location.href = "entregas.html";
+    });
+
+    // REGISTER
+    registerForm.addEventListener("submit", async e=>{
+      e.preventDefault();
+
+      const user = regUser.value.trim();
+      const p1 = regPass.value;
+      const p2 = regPass2.value;
+
+      if(p1 !== p2) return alert("As senhas não coincidem");
+      if(p1.length < 8) return alert("A senha deve ter 8+ caracteres");
+
+      const users = loadUsers();
+      if(users[user]) return alert("Usuário já existe");
+
+      users[user] = await hashPassword(p1);
+      saveUsers(users);
+
+      setCurrentUser(user,true);
+      window.location.href = "entregas.html";
+    });
+  </script>
+
+</body>
+</html>

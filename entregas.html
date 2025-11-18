@@ -1,0 +1,491 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Entregas — thynkFinance</title>
+
+<!-- Bootstrap / Icons / Inter -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://rsms.me/inter/inter.css" rel="stylesheet">
+
+<style>
+/* ---------- Visual vars ---------- */
+:root{
+  --accent1:#00c176;
+  --accent2:#0aa46b;
+  --glass:rgba(255,255,255,0.58);
+  --bg:#f1f6f4;
+  --radius:22px;
+  --text:#23352f;
+  --shadow:0 12px 32px rgba(0,0,0,.15);
+  --muted:#6c817a;
+}
+
+/* ---------- Base ---------- */
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:"Inter";
+  padding-bottom:140px;
+  -webkit-font-smoothing:antialiased;
+}
+.container{ padding-left:18px !important; padding-right:18px !important; }
+
+/* ---------- Header ---------- */
+.header{
+  background:var(--glass);
+  backdrop-filter:blur(12px);
+  padding:18px 20px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:50;border-bottom:1px solid rgba(255,255,255,0.35);
+}
+.header h4{ margin:0; font-weight:800; color:var(--text); }
+
+/* ---------- KPIs (stacked) ---------- */
+.kpi-col{
+  display:flex;flex-direction:column;gap:12px;margin-bottom:18px;
+}
+.kpi{
+  background:white;border-radius:16px;padding:14px;box-shadow:var(--shadow);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.kpi .left{display:flex;flex-direction:column;gap:6px}
+.kpi .title{font-weight:700;color:#294339}
+.kpi .value{font-size:1.2rem;font-weight:800;color:#13271e}
+.kpi .muted{color:var(--muted);font-size:.9rem}
+
+/* blur for hidden value */
+.kpi .value.blurred{
+  filter:blur(8px);
+  user-select:none;
+}
+
+/* eye button */
+.eye-btn{
+  border:0;background:none;font-size:1.25rem;color:var(--muted);
+}
+
+/* ---------- Buttons row ---------- */
+.actions-row{ display:flex; gap:10px; margin-bottom:12px; }
+
+/* ---------- Extrato (list) ---------- */
+.tx-card{
+  background:white;border-radius:14px;padding:12px;box-shadow:var(--shadow);margin-bottom:12px;
+  display:flex;justify-content:space-between;align-items:center;
+}
+.tx-left{display:flex;gap:12px;align-items:center}
+.tx-icon{
+  width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.1rem;
+  box-shadow:0 8px 18px rgba(0,0,0,.08);
+}
+.tx-meta{display:flex;flex-direction:column}
+.tx-desc{font-weight:700;color:#123a2c}
+.tx-date{font-size:.85rem;color:var(--muted)}
+
+/* montant */
+.tx-amount{font-weight:800;font-size:1.05rem}
+
+/* entrada green / saída red */
+.tx-amount.entrada{ color: #0aa46b; }
+.tx-amount.saida{ color: #ff5f5f; }
+
+/* ---------- Floating add button ---------- */
+.btn-fab{
+  position:fixed;bottom:95px;right:20px;width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));color:white;font-size:2rem;border:0;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 14px 30px rgba(0,0,0,.22);
+}
+
+/* ---------- Bottom sheet form ---------- */
+.sheet{
+  position:fixed;left:0;right:0;bottom:-100%;background:var(--glass);backdrop-filter:blur(16px);
+  padding:18px;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.25);transition:.35s;z-index:999;opacity:0;
+  max-height:92vh; overflow:hidden;
+}
+.sheet.show{ bottom:0; opacity:1; }
+.sheet .scroll{ overflow-y:auto; max-height:calc(92vh - 120px); padding-right:6px; }
+
+/* inputs + labels */
+label{ font-weight:700; color:var(--text); margin-top:8px; }
+.form-control{ padding:12px 14px; border-radius:12px; border:1px solid #e2efe8; }
+
+/* submit */
+.sheet .btn{ border-radius:12px; font-weight:700; padding:12px 14px; }
+
+/* ---------- bottom nav (iOS style) ---------- */
+.bottom-nav{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:92%;
+  background:rgba(255,255,255,0.60);backdrop-filter:blur(12px);padding:10px;border-radius:24px;
+  box-shadow:0 10px 36px rgba(0,0,0,.12);display:flex;justify-content:space-around;z-index:60;
+}
+.bottom-nav button{ background:none;border:0;font-size:1.9rem;color:#6c817a;padding:8px 10px;border-radius:16px; }
+.bottom-nav button.active{ color:var(--accent1); background:rgba(0,193,118,0.12); box-shadow:0 6px 18px rgba(0,193,118,0.12); transform:translateY(-2px); }
+
+/* ---------- popup parabens (small) ---------- */
+#popupParabens{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.6);
+  background:white;padding:18px;border-radius:16px;box-shadow:0 16px 36px rgba(0,0,0,.18);
+  opacity:0;display:none;z-index:2000;text-align:center;
+}
+#popupParabens.show{ display:block; opacity:1; transform:translate(-50%,-50%) scale(1); }
+
+/* confete (re-use) */
+.confete{ position:fixed;width:10px;height:10px;border-radius:2px; animation:fall 1s ease-out forwards; z-index:3000; }
+@keyframes fall{ to{ transform:translateY(120vh) rotate(720deg); opacity:0; } }
+
+/* responsive tweaks */
+@media(max-width:360px){
+  .icon-xs{ width:40px; height:40px }
+}
+</style>
+</head>
+<body>
+
+<!-- header -->
+<div class="header">
+  <h4>Entregas</h4>
+</div>
+
+<div class="container mt-3">
+
+  <!-- KPIs stack (mobile vertical) -->
+  <div class="kpi-col">
+
+    <div class="kpi">
+      <div class="left">
+        <div class="title">Entradas</div>
+        <div class="muted">Total recebido</div>
+        <div id="kEntrada" class="value">R$ 0,00</div>
+      </div>
+      <div>
+        <i class="bi bi-cash-stack" style="font-size:1.6rem;color:var(--accent2)"></i>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="left">
+        <div class="title">Saídas</div>
+        <div class="muted">Total gasto</div>
+        <div id="kSaida" class="value">R$ 0,00</div>
+      </div>
+      <div>
+        <i class="bi bi-cart-x" style="font-size:1.6rem;color:#ff5f5f"></i>
+      </div>
+    </div>
+
+    <div class="kpi">
+      <div class="left">
+        <div class="title">Lucro</div>
+        <div class="muted">Entradas - Saídas</div>
+        <div id="kLucro" class="value">R$ 0,00</div>
+      </div>
+      <div class="d-flex flex-column align-items-end">
+        <button id="eyeBtn" class="eye-btn" title="Mostrar/ocultar"><i id="eyeIcon" class="bi bi-eye"></i></button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- actions -->
+  <div class="actions-row">
+    <button class="btn btn-light w-100" onclick="location.href='metas.html'"><i class="bi bi-bullseye me-2"></i>Metas</button>
+    <button class="btn btn-outline-success w-100" onclick="openAdd()"><i class="bi bi-plus-lg me-2"></i>Adicionar</button>
+  </div>
+
+  <!-- divisor -->
+  <hr>
+
+  <!-- extrato header -->
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <div><b>Extrato</b><br><small class="text-muted">Registros de entradas e saídas</small></div>
+    <div><small id="totalRegs" class="text-muted">0 registros</small></div>
+  </div>
+
+  <!-- extrato list -->
+  <div id="listaTx"></div>
+
+</div>
+
+<!-- floating add -->
+<button class="btn-fab" id="fabAdd"><i class="bi bi-plus-lg"></i></button>
+
+<!-- bottom-sheet add/edit -->
+<div id="sheetAdd" class="sheet" aria-hidden="true">
+  <div class="scroll">
+    <h5 class="fw-bold mb-2">Novo lançamento</h5>
+
+    <label>Tipo</label>
+    <select id="txTipo" class="form-control mb-2">
+      <option value="entrada">Entrada</option>
+      <option value="saida">Saída</option>
+    </select>
+
+    <label>Valor</label>
+    <input id="txValor" type="number" class="form-control mb-2" placeholder="0.00" />
+
+    <label>Descrição</label>
+    <input id="txDesc" type="text" class="form-control mb-2" placeholder="Ex: Venda, Compra..." />
+
+    <label>Data</label>
+    <input id="txDate" type="date" class="form-control mb-3" />
+
+    <button id="btnSalvarTx" class="btn btn-success w-100 mb-2">Salvar</button>
+    <button class="btn btn-outline-danger w-100" onclick="closeSheet('add')">Cancelar</button>
+    <div style="height:18px"></div>
+  </div>
+</div>
+
+<!-- bottom-sheet edit (reuse same fields) -->
+<div id="sheetEdit" class="sheet" aria-hidden="true">
+  <div class="scroll">
+    <h5 class="fw-bold mb-2">Editar lançamento</h5>
+
+    <label>Tipo</label>
+    <select id="txTipoEdit" class="form-control mb-2">
+      <option value="entrada">Entrada</option>
+      <option value="saida">Saída</option>
+    </select>
+
+    <label>Valor</label>
+    <input id="txValorEdit" type="number" class="form-control mb-2" placeholder="0.00" />
+
+    <label>Descrição</label>
+    <input id="txDescEdit" type="text" class="form-control mb-2" placeholder="Ex: Venda, Compra..." />
+
+    <label>Data</label>
+    <input id="txDateEdit" type="date" class="form-control mb-3" />
+
+    <div class="d-flex gap-2">
+      <button id="btnSalvarEditTx" class="btn btn-success w-100">Atualizar</button>
+      <button class="btn btn-outline-danger w-100" onclick="closeSheet('edit')">Cancelar</button>
+    </div>
+    <div style="height:18px"></div>
+  </div>
+</div>
+
+<!-- popup parabens (small, used optionally) -->
+<div id="popupParabens" role="dialog" aria-live="polite">
+  <h5 class="fw-bold">🎉 Lançamento salvo</h5>
+</div>
+
+<!-- bottom nav -->
+<div class="bottom-nav">
+  <button onclick="location.href='financeiro.html'"><i class="bi bi-cash-stack"></i></button>
+  <button class="active"><i class="bi bi-journal-text"></i></button>
+  <button onclick="location.href='metas.html'"><i class="bi bi-bullseye"></i></button>
+  <button onclick="location.href='configuracoes.html'"><i class="bi bi-gear"></i></button>
+</div>
+
+<script>
+/* ---------------- storage helpers ---------------- */
+const CURRENT_KEY = "thynk_currentUser";
+function getUser(){ return sessionStorage.getItem(CURRENT_KEY) || localStorage.getItem(CURRENT_KEY); }
+function keyFor(user){ return "entregas_" + user; }
+function loadTx(user){ return JSON.parse(localStorage.getItem(keyFor(user)) || "[]"); }
+function saveTx(user, arr){ localStorage.setItem(keyFor(user), JSON.stringify(arr)); }
+
+/* ---------------- DOM refs ---------------- */
+const listaTx = document.getElementById("listaTx");
+const kEntrada = document.getElementById("kEntrada");
+const kSaida = document.getElementById("kSaida");
+const kLucro  = document.getElementById("kLucro");
+const eyeBtn = document.getElementById("eyeBtn");
+const eyeIcon = document.getElementById("eyeIcon");
+const totalRegs = document.getElementById("totalRegs");
+
+const sheetAdd = document.getElementById("sheetAdd");
+const sheetEdit = document.getElementById("sheetEdit");
+
+/* inputs add */
+const txTipo = document.getElementById("txTipo");
+const txValor = document.getElementById("txValor");
+const txDesc  = document.getElementById("txDesc");
+const txDate  = document.getElementById("txDate");
+const btnSalvarTx = document.getElementById("btnSalvarTx");
+
+/* inputs edit */
+const txTipoEdit = document.getElementById("txTipoEdit");
+const txValorEdit = document.getElementById("txValorEdit");
+const txDescEdit  = document.getElementById("txDescEdit");
+const txDateEdit  = document.getElementById("txDateEdit");
+const btnSalvarEditTx = document.getElementById("btnSalvarEditTx");
+
+let editingIndex = null;
+
+/* ---------------- confetes small ---------------- */
+const COLORS = ["#00c176","#ff5f5f","#ffd43b","#4dabf7","#845ef7","#f06595","#20c997","#e8590c","#495057","#0c8599"];
+function confetes(){
+  for(let i=0;i<28;i++){
+    const c = document.createElement('div');
+    c.className = 'confete';
+    c.style.left = (Math.random()*100) + 'vw';
+    c.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1000);
+  }
+}
+
+/* ---------------- eye toggle (hide/show lucro) ---------------- */
+let hidden = false;
+eyeBtn.addEventListener('click', ()=>{
+  hidden = !hidden;
+  const v = kLucro;
+  if(hidden){
+    v.classList.add('blurred');
+    eyeIcon.className = 'bi bi-eye-slash';
+  } else {
+    v.classList.remove('blurred');
+    eyeIcon.className = 'bi bi-eye';
+  }
+});
+
+/* ---------------- open/close sheets ---------------- */
+function openAdd(){
+  // reset add inputs
+  txTipo.value = "entrada";
+  txValor.value = "";
+  txDesc.value = "";
+  // set default date today (yyyy-mm-dd)
+  const d = new Date(); txDate.value = d.toISOString().slice(0,10);
+  sheetAdd.classList.add('show'); sheetAdd.setAttribute('aria-hidden','false');
+  setTimeout(()=>txValor.focus(),250);
+}
+function closeSheet(which){
+  if(which === 'add'){ sheetAdd.classList.remove('show'); sheetAdd.setAttribute('aria-hidden','true'); }
+  if(which === 'edit'){ sheetEdit.classList.remove('show'); sheetEdit.setAttribute('aria-hidden','true'); editingIndex = null; }
+  if(which === 'addvalor'){ /* reserved */ }
+}
+document.getElementById('fabAdd').addEventListener('click', openAdd);
+
+/* ---------------- render list & KPIs ---------------- */
+function formatBR(value){
+  return value.toLocaleString('pt-BR',{minimumFractionDigits:2, maximumFractionDigits:2});
+}
+function renderAll(){
+  const user = getUser();
+  if(!user) return location.href = "index.html";
+  const arr = loadTx(user);
+  // compute KPIs
+  let entradas = 0, saidas = 0;
+  arr.forEach(t => {
+    if(t.tipo === 'entrada') entradas += Number(t.valor);
+    else saidas += Number(t.valor);
+  });
+  const lucro = entradas - saidas;
+  kEntrada.textContent = 'R$ ' + formatBR(entradas);
+  kSaida.textContent = 'R$ ' + formatBR(saidas);
+  kLucro.textContent  = 'R$ ' + formatBR(lucro);
+  // list
+  listaTx.innerHTML = '';
+  if(arr.length === 0){
+    listaTx.innerHTML = '<p class="text-muted text-center mt-3">Nenhum lançamento ainda.</p>';
+    totalRegs.textContent = '0 registros';
+    return;
+  }
+  // sort by date desc
+  arr.sort((a,b)=> new Date(b.data) - new Date(a.data));
+  arr.forEach((t,i)=>{
+    const row = document.createElement('div');
+    row.className = 'tx-card';
+    const colorIcon = t.tipo === 'entrada' ? '#0aa46b' : '#ff5f5f';
+    row.innerHTML = `
+      <div class="tx-left">
+        <div class="tx-icon" style="background:${colorIcon}"><i class="bi ${t.tipo === 'entrada' ? 'bi-wallet2' : 'bi-bag-dash'}"></i></div>
+        <div class="tx-meta">
+          <div class="tx-desc">${t.descricao || (t.tipo === 'entrada' ? 'Entrada' : 'Saída')}</div>
+          <div class="tx-date">${new Date(t.data).toLocaleDateString('pt-BR')}</div>
+        </div>
+      </div>
+      <div class="d-flex flex-column align-items-end">
+        <div class="tx-amount ${t.tipo === 'entrada' ? 'entrada' : 'saida'}">${t.tipo === 'entrada' ? '+' : '-'} R$ ${formatBR(Number(t.valor))}</div>
+        <div class="mt-2">
+          <button class="btn btn-sm btn-light" onclick="openEdit(${i})"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-sm btn-outline-danger" onclick="deleteTx(${i})"><i class="bi bi-trash"></i></button>
+        </div>
+      </div>
+    `;
+    listaTx.appendChild(row);
+  });
+  totalRegs.textContent = arr.length + ' registros';
+}
+
+/* ---------------- add transaction ---------------- */
+btnSalvarTx.addEventListener('click', ()=>{
+  const user = getUser(); if(!user) return location.href = 'index.html';
+  let arr = loadTx(user);
+  const tipo = txTipo.value;
+  const valor = Number(txValor.value);
+  const desc = txDesc.value.trim();
+  const data = txDate.value || new Date().toISOString().slice(0,10);
+  if(!valor || valor <= 0){ alert('Digite um valor maior que zero'); return; }
+  arr.push({ tipo, valor, descricao: desc, data });
+  saveTx(user, arr);
+  closeSheet('add');
+  // little success animation and confetes for entrada
+  confetes();
+  renderAll();
+});
+
+/* ---------------- edit flow ---------------- */
+function openEdit(index){
+  const user = getUser(); if(!user) return location.href = 'index.html';
+  const arr = loadTx(user);
+  const t = arr[index];
+  // prefill edit inputs
+  txTipoEdit.value = t.tipo;
+  txValorEdit.value = t.valor;
+  txDescEdit.value  = t.descricao;
+  txDateEdit.value  = t.data;
+  editingIndex = index;
+  sheetEdit.classList.add('show'); sheetEdit.setAttribute('aria-hidden','false');
+  setTimeout(()=>txValorEdit.focus(),200);
+}
+btnSalvarEditTx.addEventListener('click', ()=>{
+  const user = getUser();
+  let arr = loadTx(user);
+  if(editingIndex === null || editingIndex === undefined) return;
+  const tipo = txTipoEdit.value;
+  const valor = Number(txValorEdit.value);
+  const desc  = txDescEdit.value.trim();
+  const data  = txDateEdit.value || new Date().toISOString().slice(0,10);
+  if(!valor || valor <= 0){ alert('Digite um valor válido'); return; }
+  arr[editingIndex] = { tipo, valor, descricao: desc, data };
+  saveTx(user, arr);
+  closeSheet('edit');
+  confetes();
+  renderAll();
+});
+
+/* ---------------- delete ---------------- */
+function deleteTx(index){
+  if(!confirm('Excluir lançamento?')) return;
+  const user = getUser();
+  let arr = loadTx(user);
+  arr.splice(index,1);
+  saveTx(user, arr);
+  renderAll();
+}
+
+/* ---------------- small util / init ---------------- */
+(function init(){
+  // set default date fields if empty
+  const d = new Date(); const today = d.toISOString().slice(0,10);
+  if(!txDate.value) txDate.value = today;
+  if(!txDateEdit.value) txDateEdit.value = today;
+  // fab open
+  document.getElementById('fabAdd').addEventListener('click', openAdd);
+  renderAll();
+})();
+
+/* ---------------- keyboard accessibility: close sheet on Escape ---------------- */
+document.addEventListener('keydown', (e)=>{
+  if(e.key === 'Escape'){
+    closeSheet('add'); closeSheet('edit');
+  }
+});
+</script>
+
+</body>
+</html>

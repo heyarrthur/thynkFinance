@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Metas — thynkFinance</title>
+
+<!-- Bootstrap / Icons / Inter -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://rsms.me/inter/inter.css" rel="stylesheet">
+
+<style>
+/* ---------------- VARS ---------------- */
+:root{
+  --accent1:#00c176;
+  --accent2:#0aa46b;
+  --glass:rgba(255,255,255,0.58);
+  --bg:#f1f6f4;
+  --radius:22px;
+  --text:#23352f;
+  --shadow:0 12px 32px rgba(0,0,0,.15);
+}
+
+/* ---------------- BASE ---------------- */
+body{
+  margin:0;
+  background:var(--bg);
+  font-family:"Inter";
+  overflow-x:hidden;
+  padding-bottom:140px;
+}
+.container{ padding-left:18px !important; padding-right:18px !important; }
+
+/* ---------------- HEADER ---------------- */
+.header{
+  background:var(--glass);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.35);
+  padding:18px 20px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  position:sticky;
+  top:0;
+  z-index:50;
+}
+.header h4{font-weight:800;color:var(--text);}
+
+/* ---------------- CAROUSEL ---------------- */
+.tip-card{
+  background:white;
+  border-radius:16px;
+  padding:16px;
+  box-shadow:var(--shadow);
+  display:flex;gap:12px;align-items:center;
+}
+.tip-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));
+  display:flex;justify-content:center;align-items:center;color:#fff;font-size:1.6rem;
+}
+
+/* ---------------- META CARD ---------------- */
+.goal-card{
+  background:white;
+  border-radius:18px;
+  box-shadow:var(--shadow);
+  padding:18px;margin-bottom:18px;
+  animation:fadeUp .36s ease both;
+}
+@keyframes fadeUp{ from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+.meta-icon{ width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:white;font-size:1.3rem;box-shadow:0 5px 15px rgba(0,0,0,.12); }
+.goal-progress{ height:12px;margin-top:12px;border-radius:12px;background:#e6f4ee;overflow:hidden; }
+.goal-bar{ height:100%;border-radius:12px;background:linear-gradient(90deg,#00c176,#0aa46b); box-shadow:0 0 12px #00ffb493; transition:.5s; }
+
+/* ---------------- FAB ---------------- */
+.btn-fab{
+  position:fixed;bottom:95px;right:20px;width:72px;height:72px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent1),var(--accent2));color:white;font-size:2rem;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 12px 26px rgba(0,0,0,.25);border:0;
+}
+
+/* ---------------- BOTTOM SHEET (FORM) ---------------- */
+/* now scrollable and constrained */
+.form-sheet{
+  position:fixed;left:0;right:0;bottom:-100%;
+  background:var(--glass);backdrop-filter:blur(16px);
+  padding:18px 18px 28px;border-radius:26px 26px 0 0;
+  box-shadow:0 -10px 36px rgba(0,0,0,.25);transition:.35s;z-index:999;opacity:0;
+  max-height:92vh; /* viewport-safe */
+  overflow:hidden;
+}
+.form-sheet.show{ bottom:0; opacity:1; }
+
+/* inner scroll area */
+.form-sheet .sheet-scroll{
+  max-height:calc(92vh - 120px); /* leave space for header area/buttons */
+  overflow-y:auto;
+  padding-right:6px;
+}
+
+/* nicer inputs */
+label{ font-weight:700; margin-top:12px; color:var(--text); }
+.form-control{ padding:14px 16px;border-radius:12px;border:1px solid #d9e8e0; }
+
+/* icon grid */
+.icon-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; margin-bottom:8px; }
+.icon-opt{
+  background:white;border-radius:12px;padding:12px;border:1px solid #e6ece7;display:flex;justify-content:center;align-items:center;
+  cursor:pointer; transition:transform .12s, box-shadow .12s, border-color .12s;
+}
+.icon-opt:active{ transform:scale(.98); }
+.icon-opt.selected{ box-shadow:0 8px 20px rgba(6,140,90,0.12); border-color:rgba(0,193,118,0.25); transform:translateY(-4px); }
+
+/* colors row */
+.colors-row{ display:flex; gap:10px; overflow-x:auto; padding-bottom:8px; margin-bottom:8px; }
+.color-pill{
+  min-width:36px;min-height:36px;border-radius:999px;border:3px solid white;box-shadow:0 6px 18px rgba(0,0,0,.08); cursor:pointer;
+  transition:transform .12s, box-shadow .12s;
+}
+.color-pill:active{ transform:scale(.95); }
+.color-pill.selected{ outline:3px solid rgba(0,0,0,0.12); transform:translateY(-3px); box-shadow:0 12px 26px rgba(0,0,0,.14); }
+
+/* color label small */
+.color-legend{ font-size:.85rem;color:#556a62;margin-bottom:6px; margin-top:6px; }
+
+/* color pickers (hidden by default but we keep for extension) */
+.form-control-color{ height:42px; padding:2px; }
+
+/* buttons */
+.form-sheet .btn{ border-radius:12px; font-weight:700; padding:12px 14px; }
+
+/* popup parabens */
+#popupParabens{
+  position:fixed;top:50%;left:50%;transform:translate(-50%,-50%) scale(.6);width:86%;max-width:360px;
+  background:white;padding:18px;border-radius:18px;box-shadow:0 16px 40px rgba(0,0,0,.18);text-align:center;opacity:0;display:none;z-index:2000;
+}
+#popupParabens.show{ display:block; opacity:1; transform:translate(-50%,-50%) scale(1); }
+
+/* confetes style */
+.confete{ position:fixed;width:10px;height:10px;border-radius:2px; animation:fall 1.2s ease-out forwards; z-index:3000; }
+@keyframes fall{ to{ transform:translateY(120vh) rotate(720deg); opacity:0; } }
+
+/* bottom nav - iOS style */
+.bottom-nav{
+  position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:92%;background:rgba(255,255,255,0.60);backdrop-filter:blur(12px);
+  padding:10px;border-radius:24px;box-shadow:0 10px 36px rgba(0,0,0,.12);display:flex;justify-content:space-around;z-index:60;
+}
+.bottom-nav button{ background:none;border:0;font-size:1.9rem;color:#6c817a;padding:8px 10px;border-radius:16px; }
+.bottom-nav button.active{ color:var(--accent1); background:rgba(0,193,118,0.12); box-shadow:0 6px 18px rgba(0,193,118,0.12); transform:translateY(-2px); }
+
+/* small devices tweaks */
+@media(max-width:360px){
+  .icon-grid{ grid-template-columns:repeat(4,1fr); }
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <h4>Metas</h4>
+</div>
+
+<div class="container">
+
+  <!-- CAROUSEL -->
+  <div id="carouselTips" class="carousel slide mb-3">
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-graph-up-arrow"></i></div>
+          <div><b>Aumente aos poucos</b><br><small>Depósitos constantes valem mais.</small></div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-wallet2"></i></div>
+          <div><b>Anote tudo</b><br><small>Ajuda a reduzir gastos.</small></div>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <div class="tip-card">
+          <div class="tip-icon"><i class="bi bi-piggy-bank"></i></div>
+          <div><b>Priorize guardar</b><br><small>Se pague antes.</small></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METAS LIST -->
+  <div id="listaMetas"></div>
+
+</div>
+
+<!-- FAB -->
+<button class="btn-fab" id="btnAdd"><i class="bi bi-plus-lg"></i></button>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button onclick="location.href='financeiro.html'"><i class="bi bi-cash-stack"></i></button>
+  <button onclick="location.href='entregas.html'"><i class="bi bi-journal-text"></i></button>
+  <button class="active"><i class="bi bi-bullseye"></i></button>
+  <button onclick="location.href='configuracoes.html'"><i class="bi bi-gear"></i></button>
+</div>
+
+<!-- FORM ADD (bottom sheet) -->
+<div id="formAdd" class="form-sheet" aria-hidden="true">
+  <div class="sheet-scroll">
+    <h5 class="fw-bold mb-2">Nova Meta</h5>
+
+    <label>Nome</label>
+    <input id="inNome" class="form-control mb-2" placeholder="Ex: Viagem dos sonhos">
+
+    <label>Valor atual</label>
+    <input id="inAtual" type="number" class="form-control mb-2" placeholder="0.00">
+
+    <label>Valor alvo</label>
+    <input id="inAlvo" type="number" class="form-control mb-3" placeholder="1000.00">
+
+    <label class="color-legend">Ícone</label>
+    <div class="icon-grid mb-2" id="iconSelect"></div>
+
+    <label class="color-legend">Cor da Bolinha</label>
+    <div class="colors-row mb-2" id="colorIcon"></div>
+
+    <label class="color-legend">Cor do Card</label>
+    <div class="colors-row mb-3" id="colorCard"></div>
+
+    <button id="btnSalvar" class="btn btn-success w-100 mb-2">Salvar</button>
+    <button class="btn btn-outline-danger w-100" onclick="closeForm('add')">Cancelar</button>
+  </div>
+</div>
+
+<!-- FORM EDIT -->
+<div id="formEdit" class="form-sheet" aria-hidden="true">
+  <div class="sheet-scroll">
+    <h5 class="fw-bold mb-2">Editar Meta</h5>
+
+    <label>Nome</label>
+    <input id="editNome" class="form-control mb-2">
+
+    <label>Valor atual</label>
+    <input id="editAtual" type="number" class="form-control mb-2">
+
+    <label>Valor alvo</label>
+    <input id="editAlvo" type="number" class="form-control mb-3">
+
+    <label class="color-legend">Ícone</label>
+    <div class="icon-grid mb-2" id="iconSelectEdit"></div>
+
+    <label class="color-legend">Cor da Bolinha</label>
+    <div class="colors-row mb-2" id="colorIconEdit"></div>
+
+    <label class="color-legend">Cor do Card</label>
+    <div class="colors-row mb-3" id="colorCardEdit"></div>
+
+    <button id="btnSalvarEdit" class="btn btn-success w-100 mb-2">Atualizar</button>
+    <button class="btn btn-outline-danger w-100" onclick="closeForm('edit')">Cancelar</button>
+  </div>
+</div>
+
+<!-- FORM ADD VALUE -->
+<div id="formAddValor" class="form-sheet" aria-hidden="true">
+  <div class="sheet-scroll">
+    <h5 class="fw-bold mb-2">Adicionar Valor</h5>
+    <label>Quanto deseja adicionar?</label>
+    <input id="valorAdd" class="form-control mb-3" type="number" placeholder="0.00">
+
+    <button id="btnSalvarAddValor" class="btn btn-success w-100 mb-2">Adicionar</button>
+    <button class="btn btn-outline-danger w-100" onclick="closeForm('addvalor')">Cancelar</button>
+  </div>
+</div>
+
+<!-- POPUP PARABÉNS -->
+<div id="popupParabens" role="dialog" aria-live="polite">
+  <h4 class="fw-bold">🎉 PARABÉNS!</h4>
+  <p>Você está mais perto de realizar seus sonhos!<br><b>Continue assim 💚</b></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+/* ================= STORAGE ================= */
+const CURRENT_KEY = "thynk_currentUser";
+function currentUser(){ return sessionStorage.getItem(CURRENT_KEY) || localStorage.getItem(CURRENT_KEY); }
+function metasKey(u){ return "metas_" + u; }
+function loadMetas(u){ return JSON.parse(localStorage.getItem(metasKey(u)) || "[]"); }
+function saveMetas(u,arr){ localStorage.setItem(metasKey(u), JSON.stringify(arr)); }
+
+/* ================= ICONS & COLORS ================= */
+const ICONS = ["bi-house-heart","bi-bicycle","bi-cash-stack","bi-ring","bi-balloon-heart","bi-airplane","bi-car-front","bi-journal-bookmark","bi-heart-pulse","bi-graph-up-arrow"];
+const COLORS = ["#00c176","#ff5f5f","#ffd43b","#4dabf7","#845ef7","#f06595","#20c997","#e8590c","#6c757d","#0c8599"];
+
+/* selected helpers for add/edit forms */
+window.iconA = null; window.colIconA = null; window.colCardA = null;
+window.iconE = null; window.colIconE = null; window.colCardE = null;
+
+/* references */
+const lista = document.getElementById("listaMetas");
+const formAdd = document.getElementById("formAdd");
+const formEdit = document.getElementById("formEdit");
+const formAddValor = document.getElementById("formAddValor");
+const popup = document.getElementById("popupParabens");
+
+let editIndex = null;
+let addValorIndex = null;
+
+/* ---------- confetes & popup ---------- */
+function confetes(){
+  for(let i=0;i<36;i++){
+    const c = document.createElement("div");
+    c.className = "confete";
+    c.style.left = Math.random()*100 + "vw";
+    c.style.background = COLORS[Math.floor(Math.random()*COLORS.length)];
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),1200);
+  }
+}
+function showParabens(){
+  popup.classList.add("show");
+  popup.style.display = "block";
+  confetes();
+  setTimeout(()=>{ popup.classList.remove("show"); popup.style.display = "none"; }, 2400);
+}
+
+/* ---------- alerts based on progress ---------- */
+function alertProgress(meta){
+  const pct = (meta.atual / meta.alvo) * 100;
+  if(pct >= 100) { showParabens(); }
+  else if(pct >= 90) alert("🔥 90% atingidos!");
+  else if(pct >= 70) alert("💪 70% alcançados!");
+  else if(pct >= 50) alert("✨ 50% atingidos!");
+}
+
+/* ---------- render metas ---------- */
+function render(){
+  const user = currentUser();
+  if(!user) return location.href = "index.html";
+  const metas = loadMetas(user);
+  document.getElementById("userName") && (document.getElementById("userName").textContent = user);
+  document.getElementById("userAvatar") && (document.getElementById("userAvatar").textContent = user[0].toUpperCase());
+  lista.innerHTML = "";
+  if(metas.length === 0){
+    lista.innerHTML = `<p class="text-center text-muted mt-4">Nenhuma meta criada ainda.</p>`;
+    return;
+  }
+  metas.forEach((m,i)=>{
+    const pct = Math.min(100, (m.atual / m.alvo) * 100);
+    const card = document.createElement("div");
+    card.className = "goal-card";
+    card.innerHTML = `
+      <div class="d-flex justify-content-between">
+        <div>
+          <div class="d-flex gap-2 align-items-center">
+            <div class="meta-icon" style="background:${m.iconColor}"><i class="bi ${m.icon}"></i></div>
+            <div><b>${m.nome}</b><br><small>R$ ${m.atual.toFixed(2)} / R$ ${m.alvo.toFixed(2)}</small></div>
+          </div>
+        </div>
+        <div class="d-flex flex-column gap-1">
+          <button class="btn btn-light btn-sm" onclick="openEdit(${i})"><i class="bi bi-pencil"></i></button>
+          <button class="btn btn-success btn-sm" onclick="openAddValor(${i})"><i class="bi bi-plus-lg"></i></button>
+          <button class="btn btn-outline-danger btn-sm" onclick="removeMeta(${i})"><i class="bi bi-trash"></i></button>
+        </div>
+      </div>
+      <div class="goal-progress mt-3"><div class="goal-bar" style="width:${pct}%"></div></div>
+    `;
+    lista.appendChild(card);
+  });
+}
+
+/* ---------- load selectors and create clickable elements ---------- */
+function createIconOptions(containerId, isEdit=false){
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  ICONS.forEach(ic=>{
+    const btn = document.createElement("div");
+    btn.className = "icon-opt";
+    btn.innerHTML = `<i class="bi ${ic}"></i>`;
+    btn.addEventListener("click", ()=>{
+      // clear all selected in this container
+      container.querySelectorAll(".icon-opt").forEach(n => n.classList.remove("selected"));
+      btn.classList.add("selected");
+      if(isEdit) window.iconE = ic; else window.iconA = ic;
+    });
+    container.appendChild(btn);
+  });
+}
+function createColorOptions(containerId, varName, isEdit=false){
+  const container = document.getElementById(containerId);
+  container.innerHTML = "";
+  COLORS.forEach(cl=>{
+    const pill = document.createElement("div");
+    pill.className = "color-pill";
+    pill.style.background = cl;
+    pill.addEventListener("click", ()=>{
+      // clear selected in this container
+      container.querySelectorAll(".color-pill").forEach(n => n.classList.remove("selected"));
+      pill.classList.add("selected");
+      if(isEdit){
+        if(varName === "icon") window.colIconE = cl;
+        else window.colCardE = cl;
+      } else {
+        if(varName === "icon") window.colIconA = cl;
+        else window.colCardA = cl;
+      }
+    });
+    container.appendChild(pill);
+  });
+}
+
+/* ---------- helpers to (pre)select items when opening edit ---------- */
+function selectInContainer(containerId, selectorClass, matchFn){
+  const container = document.getElementById(containerId);
+  if(!container) return;
+  container.querySelectorAll(selectorClass).forEach(el => {
+    el.classList.remove("selected");
+    // matchFn should return true if this element is the one to select
+    if(matchFn && matchFn(el)) el.classList.add("selected");
+  });
+}
+
+/* ---------- open / close forms ---------- */
+function closeForm(which){
+  if(which === 'add'){ formAdd.classList.remove('show'); formAdd.setAttribute('aria-hidden','true'); }
+  if(which === 'edit'){ formEdit.classList.remove('show'); formEdit.setAttribute('aria-hidden','true'); }
+  if(which === 'addvalor'){ formAddValor.classList.remove('show'); formAddValor.setAttribute('aria-hidden','true'); }
+}
+function openAdd(){
+  // reset selections for add form
+  window.iconA = null; window.colIconA = null; window.colCardA = null;
+  // clear selection visuals
+  selectInContainer("iconSelect", ".icon-opt", null);
+  selectInContainer("colorIcon", ".color-pill", null);
+  selectInContainer("colorCard", ".color-pill", null);
+  // open
+  formAdd.classList.add('show'); formAdd.setAttribute('aria-hidden','false');
+  // focus small delay
+  setTimeout(()=>document.getElementById("inNome").focus(), 250);
+}
+
+/* ---------- create meta ---------- */
+document.getElementById("btnSalvar").addEventListener("click", ()=>{
+  const user = currentUser();
+  if(!user) return location.href = "index.html";
+  const arr = loadMetas(user);
+  const nome = (document.getElementById("inNome").value||"").trim();
+  const atual = Number(document.getElementById("inAtual").value) || 0;
+  const alvo = Number(document.getElementById("inAlvo").value) || 0;
+  if(!nome || !alvo){ alert("Preencha nome e valor alvo."); return; }
+  arr.push({
+    nome,
+    atual,
+    alvo,
+    icon: window.iconA || ICONS[0],
+    iconColor: window.colIconA || COLORS[0],
+    card: window.colCardA || "#ffffff"
+  });
+  saveMetas(user, arr);
+  closeForm('add');
+  document.getElementById("inNome").value = ""; document.getElementById("inAtual").value = ""; document.getElementById("inAlvo").value = "";
+  render();
+});
+
+/* ---------- open edit with preselection ---------- */
+function openEdit(i){
+  const user = currentUser();
+  if(!user) return location.href = "index.html";
+  const arr = loadMetas(user);
+  const m = arr[i];
+  editIndex = i;
+  // fill inputs
+  document.getElementById("editNome").value = m.nome;
+  document.getElementById("editAtual").value = m.atual;
+  document.getElementById("editAlvo").value = m.alvo;
+  // set global edit selections
+  window.iconE = m.icon; window.colIconE = m.iconColor; window.colCardE = m.card;
+  // visually select the matching icon & colors
+  // icons
+  selectInContainer("iconSelectEdit", ".icon-opt", (el) => {
+    const ic = el.querySelector("i").classList.contains(m.icon.split(" ")[0]) || el.querySelector("i").classList.contains(m.icon);
+    // safer: check innerHTML
+    return el.innerHTML.includes(m.icon);
+  });
+  // colors
+  selectInContainer("colorIconEdit", ".color-pill", (el) => el.style.backgroundColor.replace(/\s/g,'') === (m.iconColor) );
+  selectInContainer("colorCardEdit", ".color-pill", (el) => el.style.backgroundColor.replace(/\s/g,'') === (m.card) );
+  // if above matching by style fails in some browsers, we also manually mark
+  // simpler approach: iterate and compare computed style
+  // reopen sheet
+  formEdit.classList.add('show'); formEdit.setAttribute('aria-hidden','false');
+  setTimeout(()=>document.getElementById("editNome").focus(), 200);
+}
+
+/* ---------- save edit ---------- */
+document.getElementById("btnSalvarEdit").addEventListener("click", ()=>{
+  const user = currentUser();
+  if(!user) return location.href = "index.html";
+  const arr = loadMetas(user);
+  const m = arr[editIndex];
+  m.nome = (document.getElementById("editNome").value||"").trim();
+  m.atual = Number(document.getElementById("editAtual").value) || 0;
+  m.alvo = Number(document.getElementById("editAlvo").value) || 0;
+  m.icon = window.iconE || m.icon;
+  m.iconColor = window.colIconE || m.iconColor;
+  m.card = window.colCardE || m.card;
+  saveMetas(user, arr);
+  closeForm('edit');
+  render();
+});
+
+/* ---------- open add value ---------- */
+function openAddValor(i){
+  addValorIndex = i;
+  document.getElementById("valorAdd").value = "";
+  formAddValor.classList.add('show'); formAddValor.setAttribute('aria-hidden','false');
+  setTimeout(()=>document.getElementById("valorAdd").focus(), 200);
+}
+document.getElementById("btnSalvarAddValor").addEventListener("click", ()=>{
+  const v = Number(document.getElementById("valorAdd").value) || 0;
+  if(!v) { alert("Digite um valor válido."); return; }
+  const user = currentUser();
+  const arr = loadMetas(user);
+  arr[addValorIndex].atual += v;
+  saveMetas(user, arr);
+  // always show confetes & popup upon adding
+  showParabens();
+  alertProgress(arr[addValorIndex]);
+  closeForm('addvalor');
+  render();
+});
+
+/* ---------- delete ---------- */
+function removeMeta(i){
+  if(!confirm("Excluir meta?")) return;
+  const user = currentUser();
+  const arr = loadMetas(user);
+  arr.splice(i,1);
+  saveMetas(user, arr);
+  render();
+}
+
+/* ---------- create icons/colors on load ---------- */
+function initSelectors(){
+  // create icon options for add and edit
+  createIconOptions("iconSelect", false);
+  createIconOptions("iconSelectEdit", true);
+  // create colors
+  createColorOptions("colorIcon", "icon", false);
+  createColorOptions("colorCard", "card", false);
+  createColorOptions("colorIconEdit", "icon", true);
+  createColorOptions("colorCardEdit", "card", true);
+  // small accessibility: allow keyboard selection
+  document.querySelectorAll(".icon-opt").forEach((el, idx)=>{
+    el.setAttribute("tabindex","0");
+    el.addEventListener("keydown", (e)=>{ if(e.key === "Enter") el.click(); });
+  });
+  document.querySelectorAll(".color-pill").forEach((el)=>{ el.setAttribute("tabindex","0"); el.addEventListener("keydown",(e)=>{ if(e.key==="Enter") el.click(); }); });
+}
+
+/* ---------- swipe for carousel ---------- */
+const carousel = document.getElementById("carouselTips");
+if(carousel){
+  let sx=0;
+  carousel.addEventListener("touchstart",(e)=>sx=e.touches[0].clientX);
+  carousel.addEventListener("touchend",(e)=>{
+    const ex = e.changedTouches[0].clientX;
+    if(sx - ex > 40) bootstrap.Carousel.getInstance(carousel).next();
+    if(ex - sx > 40) bootstrap.Carousel.getInstance(carousel).prev();
+  });
+}
+
+/* ---------- init ---------- */
+document.getElementById("btnAdd").addEventListener("click", openAdd);
+initSelectors();
+render();
+
+/* Ensure that when showing edit sheet we also highlight the exact matching icon/color DOM elements */
+function selectMatchingVisualsOnEdit(){
+  // iconSelectEdit: find the icon-opt whose innerHTML contains the icon class string
+  const user = currentUser();
+  if(!user) return;
+  const metas = loadMetas(user);
+  // when openEdit runs, it already added selection via selectInContainer above; as fallback, try to set by comparing innerHTML strings
+  // implemented in openEdit
+}
+
+/* small utility to compare rgb vs hex - not strictly required but kept for robustness */
+function rgbToHex(rgb){
+  // rgb format: rgb(r, g, b)
+  const m = rgb.match(/^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/);
+  if(!m) return rgb;
+  const r = parseInt(m[1]).toString(16).padStart(2,'0');
+  const g = parseInt(m[2]).toString(16).padStart(2,'0');
+  const b = parseInt(m[3]).toString(16).padStart(2,'0');
+  return '#'+r+g+b;
+}
+</script>
+
+</body>
+</html>
